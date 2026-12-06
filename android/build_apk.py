@@ -131,8 +131,8 @@ def find_sdk(java_home: Path, accept: bool) -> Path:
 
 
 def ensure_keystore(java_home: Path) -> tuple[Path, str]:
-    ks = Path(os.environ.get("PB_KEYSTORE", TOOLS / "controlmyphone-release.keystore"))
-    pw = os.environ.get("PB_KEYSTORE_PASS", "controlmyphone")
+    ks = Path(os.environ.get("PB_KEYSTORE") or TOOLS / "controlmyphone-release.keystore")
+    pw = os.environ.get("PB_KEYSTORE_PASS") or "controlmyphone"
     if not ks.exists():
         ks.parent.mkdir(parents=True, exist_ok=True)
         run([java_home / "bin" / f"keytool{EXE}", "-genkeypair", "-keystore", ks, "-storepass", pw,
