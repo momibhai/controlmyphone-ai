@@ -60,7 +60,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * approves with "Allow" receive a token.
  */
 public class BridgeService extends AccessibilityService {
-    public static final String VERSION = "0.2.0";
+    public static final String VERSION = "0.3.0";
     public static final int PORT = 8765;
     public static volatile BridgeService instance;
 
@@ -84,6 +84,7 @@ public class BridgeService extends AccessibilityService {
         } catch (Exception e) {
             server = null;
         }
+        KeepAliveService.start(this);
         MainActivity.refreshIfOpen();
     }
 
@@ -96,6 +97,7 @@ public class BridgeService extends AccessibilityService {
     @Override
     public void onDestroy() {
         instance = null;
+        KeepAliveService.stop(this);
         if (server != null) server.stop();
         try { if (nsd != null && nsdListener != null) nsd.unregisterService(nsdListener); } catch (Exception ignored) { }
         MainActivity.refreshIfOpen();

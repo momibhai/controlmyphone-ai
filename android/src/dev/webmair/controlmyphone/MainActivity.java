@@ -49,7 +49,21 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         current = new WeakReference<>(this);
+        if (BridgeService.instance != null) {
+            KeepAliveService.start(this);   // in case the phone refused it from the background
+            askNotificationsOnce();
+        }
         render();
+    }
+
+    /** Android 13+: the "ControlMyPhone AI is on" notification needs permission to show. */
+    private void askNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission("android.permission.POST_NOTIFICATIONS") == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences p = getSharedPreferences("ui", MODE_PRIVATE);
+        if (p.getBoolean("asked_notifications", false)) return;
+        p.edit().putBoolean("asked_notifications", true).apply();
+        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
     }
 
     @Override

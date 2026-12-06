@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "controlmyphone-ai"
-version = "0.2.0"
+version = "0.3.0"
 description = "Let any AI assistant (Claude, Cursor, ...) see and control your Android phone over USB or Wi-Fi via MCP."
 readme = "README.md"
 license = "MIT"
