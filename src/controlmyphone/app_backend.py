@@ -428,7 +428,9 @@ def pick(adb_phone: Phone | None, cached_app: "AppPhone | None" = None) -> Phone
         except Exception as exc:  # noqa: BLE001 - fall back to the app
             error = exc
     if mode != "adb":
-        if cached_app is not None:
+        stale = cached_app is not None and any(
+            d.address == cached_app.dev.address and d.token != cached_app.dev.token for d in saved_devices())
+        if cached_app is not None and not stale:
             try:
                 cached_app.ensure()
                 return cached_app

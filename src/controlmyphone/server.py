@@ -80,7 +80,8 @@ def phone(require_device: bool = True) -> Phone:
             return p  # type: ignore[return-value]
         chosen = app_backend.pick(_adb_phone(), _app)
         if isinstance(chosen, app_backend.AppPhone):
-            if _app is None or _app.dev.address != chosen.dev.address:
+            # re-pairing gives a new token for the same address: use the fresh connection
+            if _app is None or _app.dev.address != chosen.dev.address or _app.dev.token != chosen.dev.token:
                 _app = chosen
             return _app
         return chosen
