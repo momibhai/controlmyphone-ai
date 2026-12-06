@@ -104,7 +104,25 @@ def _with_look(p: Phone, message: str, look: bool, delay: float = 0.8) -> Any:
         return message
     time.sleep(delay)
     img, note = _shot_image(p)
-    return [message, img, note]
+    return _blocks(message, img, note)
+
+
+def _blocks(*items: Any) -> list[Any]:
+    """Turn text/Image items into explicit MCP content blocks.
+
+    Returning raw Image objects inside a list breaks on some mcp/pydantic
+    versions ("Unable to serialize unknown type"), so convert them ourselves.
+    """
+    from mcp.types import TextContent
+    out: list[Any] = []
+    for it in items:
+        if isinstance(it, Image):
+            out.append(it.to_image_content())
+        elif isinstance(it, str):
+            out.append(TextContent(type="text", text=it))
+        else:
+            out.append(it)
+    return out
 
 
 def _err(exc: Exception) -> str:
@@ -160,7 +178,7 @@ def screenshot(max_side: int = 0) -> Any:
     smaller = cheaper, e.g. 720). Coordinates for tap/swipe refer to this image."""
     try:
         img, note = _shot_image(phone(), max_side or None)
-        return [img, note]
+        return _blocks(img, note)
     except (AdbError, PhoneError) as exc:
         return _err(exc)
 
@@ -443,9 +461,9 @@ def wifi_pair_qr(timeout_seconds: int = 120) -> Any:
         threading.Thread(target=_qr_worker, args=(name, password, float(timeout_seconds)),
                          daemon=True).start()
         img = Image(data=wireless.qr_png(payload), format="png")
-        return [img, ("Scan this QR on the phone: Settings > Developer options > Wireless debugging > "
+        return _blocks(img, ("Scan this QR on the phone: Settings > Developer options > Wireless debugging > "
                       "Pair device with QR code. Computer and phone must be on the same Wi-Fi. "
-                      f"Then call wifi_pair_status (waiting up to {timeout_seconds}s).")]
+                      f"Then call wifi_pair_status (waiting up to {timeout_seconds}s)."))
     except (AdbError, PhoneError, ImportError) as exc:
         return _err(exc)
 
