@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_description">Lets the AI assistant on your own computer see this screen and tap, type and swipe for you. Only computers you approve with "Allow" can connect, and only on your Wi-Fi. Turn this off any time.</string>
+</resources>

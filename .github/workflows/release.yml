@@ -1,0 +1,80 @@
+name: release
+
+# Push a tag like v0.2.0 and GitHub builds the one-file apps for
+# Windows, macOS and Linux and attaches them to the release page.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            asset: ControlMyPhone-Windows.exe
+            built: dist/ControlMyPhone.exe
+          - os: macos-latest
+            asset: ControlMyPhone-macOS
+            built: dist/ControlMyPhone
+          - os: ubuntu-latest
+            asset: ControlMyPhone-Linux
+            built: dist/ControlMyPhone
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: python -m pip install -e . pyinstaller
+      - name: Build the Easy Mode phone app (APK)
+        shell: bash
+        env:
+          PB_ACCEPT_ANDROID_LICENSES: "1"
+          KEYSTORE_B64: ${{ secrets.PB_KEYSTORE_BASE64 }}
+          PB_KEYSTORE_PASS: ${{ secrets.PB_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            export PB_KEYSTORE="$RUNNER_TEMP/release.keystore"
+          fi
+          python android/build_apk.py
+      - name: Build one-file app
+        shell: bash
+        run: |
+          ICON=""
+          if [ "$RUNNER_OS" = "Windows" ]; then ICON="--icon packaging/icon.ico"; fi
+          SEP=":"; if [ "$RUNNER_OS" = "Windows" ]; then SEP=";"; fi
+          python -m PyInstaller --noconfirm --onefile --name ControlMyPhone $ICON \
+            --add-data "src/controlmyphone/assets${SEP}controlmyphone/assets" \
+            --collect-submodules controlmyphone --collect-submodules zeroconf --copy-metadata mcp \
+            --hidden-import mcp.server.mcpserver packaging/controlmyphone_entry.py
+          ./${{ matrix.built }} --version
+          mkdir -p out && cp "${{ matrix.built }}" "out/${{ matrix.asset }}"
+          if [ "$RUNNER_OS" = "Linux" ]; then cp android/build/ControlMyPhone.apk out/ControlMyPhone.apk; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: out/*
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

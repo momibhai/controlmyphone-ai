@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "controlmyphone-ai"
+version = "0.2.0"
+description = "Let any AI assistant (Claude, Cursor, ...) see and control your Android phone over USB or Wi-Fi via MCP."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Ali" }]
+keywords = ["mcp", "android", "adb", "ai", "claude", "automation", "model-context-protocol"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Software Development :: Testing",
+  "Topic :: System :: Hardware",
+]
+dependencies = [
+  "mcp>=1.2",
+  "pillow>=10",
+  "qrcode>=7",
+  "zeroconf>=0.130",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+controlmyphone = "controlmyphone.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/controlmyphone"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,15 @@
+*.egg-info/
+*.pyc
+*.spec
+.pytest_cache/
+.venv/
+__pycache__/
+build/
+build_exe.log
+dist/
+e2e_results/
+phone-screenshot.*
+venv/
+android/build/
+android/build_apk.log
+android/BUILD_RESULT.txt
